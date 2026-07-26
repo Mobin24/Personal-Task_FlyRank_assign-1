@@ -31,7 +31,7 @@ A web-based personal task tracker with daily streaks, progress tracking, and AI-
 
 ```bash
 # Clone the repository
-git clone https://github.com/<your-username>/Personal-Task_FlyRank_assign-1.git
+git clone https://github.com/Mobin24/Personal-Task_FlyRank_assign-1.git
 
 # Navigate into the project
 cd Personal-Task_FlyRank_assign-1

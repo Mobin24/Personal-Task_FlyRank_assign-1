@@ -1,7 +1,8 @@
 # Project:Environment and AI toolchain
 
 ## Project Overview
-A web-based personal 
+## Project Overview
+A web-based personal task tracker with daily streaks, progress tracking, and AI-assisted development workflows.
 ## Coding Conventions
 - Commit messages: Conventional Commits format (feat, fix, docs, chore, refactor)
 
