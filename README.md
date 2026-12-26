@@ -1,110 +1,58 @@
-# Personal-Task_FlyRank_assign-1
+# Daily tasks and streaks
 
-A web-based personal task tracker with daily streaks, progress tracking, and AI-assisted development workflows.
+A small web app for daily tasks. Tick tasks off, build a streak, and recover one missed day a week. It is plain HTML, CSS and JavaScript with no build step, made for the FlyRank Front-end AI Engineering track.
 
-![Status](https://img.shields.io/badge/status-WIP-yellow)
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Made With](https://img.shields.io/badge/made%20with-HTML%2FCSS%2FJS-orange)
+## What it does
 
-## ✨ Features
+- Add, rename, delete and tick off daily tasks, with undo after a delete
+- Count the current and best streak
+- Recover yesterday if you missed one day (once every 7 days)
+- Show the last 28 days
+- Light and dark mode
+- Save everything in the browser with localStorage
 
-- 📝 Create, edit, and delete personal tasks
-- 🔥 Track daily streak completion to build habits
-- 📊 Progress dashboard with task stats
-- 📅 Streak history and recovery
-- 💾 Persistent storage for tasks and progress
-- 🤖 AI-assisted development workflow (Claude Code / Cursor / Puku)
-
-## 🛠️ Tech Stack
-
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript
-- **Tooling:** Git, GitHub
-- **AI Workflow:** Claude Code / Cursor / Puku
-
-## 🚀 Getting Started
-
-### Prerequisites
-- A modern web browser (Chrome, Firefox, Edge, Safari)
-- Git (optional, for cloning)
-
-### Installation
+## Run it
 
 ```bash
-# Clone the repository
 git clone https://github.com/Mobin24/Personal-Task_FlyRank_assign-1.git
-
-# Navigate into the project
 cd Personal-Task_FlyRank_assign-1
-
-# Open in browser
-open index.html   # macOS
-start index.html  # Windows
-xdg-open index.html  # Linux
+python3 -m http.server 8000
 ```
 
-No build step or dependencies required — it's a static site.
+Open http://localhost:8000. The 3D demo needs a server; the other pages also open directly as files.
 
-## 📁 Project Structure
+Run the tests with Node 20 or newer: `node --test`
 
-```
-Personal-Task_FlyRank_assign-1/
-├── index.html        # Main entry point
-├── css/
-│   └── style.css     # Application styles
-├── js/
-│   └── app.js        # Core task logic
-├── assets/           # Images, icons, and static files
-├── CLAUDE.md         # AI assistant guidelines
-├── LICENSE           # MIT license
-└── README.md         # You are here
-```
+## Structure
 
-## 📸 Screenshots
+| Path | What it holds |
+|---|---|
+| `js/logic.js` | Task and streak rules, with no page code, so they can be tested |
+| `js/app.js` | Connects the rules to the page |
+| `tests/logic.test.js` | 12 tests for streaks, recovery, validation and broken saved data |
+| `demos/button/` | Button that shows idle, loading, success, error and disabled states |
+| `demos/hero/` | Fullscreen fragment shader hero |
+| `demos/rack/` | 3D server rack |
+| `vendor/` | three.js r170 (MIT licence) |
+| `docs/AI_WORKFLOW.md` | How AI was used |
 
-_Add screenshots or GIFs of the app here once UI is in place._
+## Demo notes
 
-```
-![Tasks Dashboard](./assets/screenshots/dashboard.png)
-```
+**Button.** Hover takes 140 ms and label changes take 220 ms. The reasons are written on the page.
 
-## 🗺️ Roadmap
+**Shader hero.** It uses `u_time`, `u_resolution` and `u_mouse`. The pixel ratio is capped at 1.5 and drawing stops when the tab is hidden. With reduced motion on, it shows one still frame until you press Play motion.
 
-- [ ] Task creation and CRUD operations
-- [ ] Daily streak tracking with streak-recovery logic
-- [ ] Progress dashboard with stats
-- [ ] LocalStorage persistence
-- [ ] PWA support (installable + offline mode)
-- [ ] Dark mode toggle
+**3D rack.** Pull out a server, change the finish, turn the rack, or simulate a fault. The rack is built from boxes, so there is no model file. three.js is about 690 KB before compression and loads only when the scene is on screen. Frames are drawn only while something moves. With reduced motion or data saver on, visitors see a drawing and choose whether to load 3D. With more time I would add live data from a real health check.
 
-## 🤖 AI-Assisted Workflow
+## Known limits
 
-This project is built using an AI-assisted development workflow with tools like **Claude Code**, **Cursor**, and **Puku**. See [CLAUDE.md](./CLAUDE.md) for project conventions and AI assistant guidelines.
+- Tasks stay in one browser. There is no account or sync.
+- There is no offline mode yet.
 
-## 🤝 Contributing
+## AI use
 
-Contributions are welcome! Please follow the existing code style and commit conventions (Conventional Commits).
+Claude wrote most of this code. See [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md).
 
-```bash
-# Create a feature branch
-git checkout -b feat/your-feature-name
+## Licence
 
-# Commit your changes
-git commit -m "feat: add your feature"
-
-# Push and open a PR
-git push origin feat/your-feature-name
-```
-
-## 📄 License
-
-Distributed under the MIT License. See [LICENSE](./LICENSE) for the full text.
-
-## 👤 Author
-
-Built as part of the **FlyRank Assignment** — Frontend AI Engineering.
-
----
-
-⭐ If you found this useful, consider giving the repo a star!
-```
- 
+MIT

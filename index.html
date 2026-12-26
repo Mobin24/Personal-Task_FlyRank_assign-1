@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily tasks and streaks</title>
+<meta name="description" content="Tick off daily tasks, keep a streak, and recover one missed day a week. Everything stays in your browser.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Daily tasks</h1><p id="today"></p></div>
+    <button id="theme" class="quiet" type="button">Dark mode</button>
+  </header>
+  <main>
+    <div class="grid">
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Today</h2>
+        <label class="field" for="title">New daily task</label>
+        <form id="add" novalidate><input id="title" maxlength="80" autocomplete="off"><button>Add</button></form>
+        <p id="message" role="status"></p>
+        <p id="empty" class="soft">No tasks yet. Add something small you want to do every day.</p>
+        <ul id="tasks"></ul>
+      </section>
+      <aside>
+        <section aria-labelledby="streak-title">
+          <h2 id="streak-title">Streak</h2>
+          <p><span id="streak" class="big">0</span> <span id="streak-unit"></span></p>
+          <p class="soft">Best: <span id="best">0</span></p>
+          <div id="recover-box" hidden>
+            <p>You missed yesterday. You can recover one day a week.</p>
+            <button id="recover" type="button">Recover yesterday</button>
+          </div>
+        </section>
+        <section aria-labelledby="done-title">
+          <h2 id="done-title">Done today</h2>
+          <p id="count"></p>
+          <progress id="progress" aria-labelledby="done-title"></progress>
+        </section>
+      </aside>
+    </div>
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Last 28 days</h2>
+      <ol id="history"></ol>
+    </section>
+  </main>
+  <footer>
+    <p>Tasks are saved only in this browser.</p>
+    <a href="demos/button/">Button demo</a><a href="demos/hero/">Shader hero</a><a href="demos/rack/">3D server rack</a>
+  </footer>
+</div>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
