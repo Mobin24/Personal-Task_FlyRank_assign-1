@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D server rack</title>
+<meta name="description" content="Turn a 3D server rack, pull a server out, change its finish and simulate a fault.">
+<link rel="stylesheet" href="rack.css">
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<main>
+  <h1>Inspect the rack</h1>
+  <p class="soft">Drag to turn it. Select a server to pull it out, then send it a fault and see what changes.</p>
+  <div class="layout">
+    <div id="stage">
+      <svg id="fallback" viewBox="0 0 300 380" role="img" aria-label="Drawing of a rack with six servers">
+        <rect x="55" y="20" width="190" height="340" rx="8" fill="#2a3240"/>
+        <g fill="#4a566b"><rect x="70" y="38" width="160" height="42" rx="4"/><rect x="70" y="90" width="160" height="42" rx="4"/><rect x="70" y="142" width="160" height="42" rx="4"/><rect x="70" y="194" width="160" height="42" rx="4"/><rect x="70" y="246" width="160" height="42" rx="4"/><rect x="70" y="298" width="160" height="42" rx="4"/></g>
+        <g fill="#3ddc97"><circle cx="86" cy="59" r="5"/><circle cx="86" cy="111" r="5"/><circle cx="86" cy="163" r="5"/><circle cx="86" cy="215" r="5"/><circle cx="86" cy="267" r="5"/><circle cx="86" cy="319" r="5"/></g>
+      </svg>
+      <button id="load" type="button" hidden>Load the 3D view</button>
+    </div>
+    <form id="panel" onsubmit="return false">
+      <fieldset disabled id="controls">
+        <legend>Controls</legend>
+        <label for="server">Server</label>
+        <select id="server"><option value="-1">None pulled out</option></select>
+        <label for="finish">Finish</label>
+        <select id="finish"><option value="graphite">Graphite</option><option value="steel">Brushed steel</option><option value="navy">Navy</option></select>
+        <label for="turn">Turn</label>
+        <input id="turn" type="range" min="-180" max="180" value="-28">
+        <button id="fault" type="button" disabled>Simulate a fault</button>
+      </fieldset>
+      <p id="status" role="status">Loading the 3D view.</p>
+    </form>
+  </div>
+</main>
+<script type="module">
+const load = document.getElementById('load');
+const status = document.getElementById('status');
+async function begin() {
+  load.hidden = true;
+  status.textContent = 'Loading the 3D view.';
+  try { (await import('./rack.js')).start(); }
+  catch (err) { console.error(err); status.textContent = 'The 3D view could not start on this device. The drawing shows the same rack.'; }
+}
+// three.js is about 690 KB, so it is only fetched when it is wanted.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) {
+  load.hidden = false;
+  status.textContent = 'Showing a still drawing because of your motion or data settings.';
+  load.addEventListener('click', begin);
+} else {
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); begin(); } }).observe(document.getElementById('stage'));
+}
+</script>
+</body>
+</html>
