@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy button: motion and state</title>
+<meta name="description" content="A button that shows idle, hover, loading, success, error and disabled states with interruptible motion.">
+<style>
+:root{
+  --ink:#14211c;--muted:#52635b;--paper:#f4f7f5;--line:#cfdad4;
+  --base:#1d3b30;--ok:#1a7045;--bad:#b3261e;--focus:#0b57d0;
+  --quick:140ms;--swap:220ms;
+  --out:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 20px 72px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.15rem;margin:40px 0 8px}
+p{margin:0 0 12px}.muted{color:var(--muted)}
+.stage{margin:28px 0 16px;padding:40px 20px;border:1px solid var(--line);border-radius:12px;background:#fff;
+  display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;margin:0}
+legend{padding:0 6px;font-weight:600}
+label{display:inline-flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* Every state is a label layer. All layers are always in the DOM, stacked in one
+   grid cell, so the button never resizes and there is no layout work. */
+.sb{position:relative;display:inline-grid;min-width:184px;min-height:52px;padding:0 22px;border:0;border-radius:10px;
+  overflow:hidden;background:var(--base);color:#fff;font:600 1rem/1 system-ui,sans-serif;cursor:pointer;
+  transition:transform var(--quick) var(--out),opacity var(--quick) linear}
+.sb::before,.sb::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity var(--swap) linear}
+.sb::before{background:var(--ok)}.sb::after{background:var(--bad)}
+.sb[data-state=success]::before,.sb[data-state=error]::after{opacity:1}
+.sb:hover{transform:translateY(-2px)}
+.sb:active{transform:scale(.97)}
+.sb[aria-disabled=true]{cursor:progress;transform:none}
+.sb:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.layer{grid-area:1/1;z-index:1;display:inline-flex;gap:10px;align-items:center;justify-content:center;
+  opacity:0;transform:translateY(14px);transition:transform var(--swap) var(--out),opacity var(--quick) linear}
+.sb[data-state=idle] .idle,.sb[data-state=loading] .loading,
+.sb[data-state=success] .success,.sb[data-state=error] .error{opacity:1;transform:none}
+.sb[data-state=loading] .idle,.sb[data-state=success] .loading,.sb[data-state=error] .loading{transform:translateY(-14px)}
+.spin{width:18px;height:18px;border:2.5px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.tick path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 280ms var(--out) 80ms}
+.sb[data-state=success] .tick path{stroke-dashoffset:0}
+.shake{animation:shake 320ms ease-out}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes shake{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}to{transform:none}}
+
+/* Reduced motion removes movement. Colour, icon and text still change. */
+@media (prefers-reduced-motion:reduce){
+  .sb,.sb:hover,.sb:active,.layer,.sb .layer{transform:none!important}
+  .layer{transition:opacity var(--quick) linear}
+  .tick path{transition:none}
+  .shake{animation:none}
+  .spin{animation-duration:2.4s}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>A button that tells you what is happening</h1>
+  <p class="muted">Click it, spam it, tab to it. Pick an outcome below to see success or failure on demand.</p>
+
+  <div class="stage">
+    <button class="sb" type="button" data-idle="Deploy" data-loading="Deploying" data-success="Deployed" data-error="Retry deploy"></button>
+    <button class="sb" type="button" data-idle="Save" data-loading="Saving" data-success="Saved" data-error="Retry save"></button>
+  </div>
+  <p id="status" role="status" class="muted">Ready.</p>
+
+  <fieldset>
+    <legend>Next result</legend>
+    <label><input type="radio" name="result" value="random" checked> Random (20% fail)</label>
+    <label><input type="radio" name="result" value="success"> Force success</label>
+    <label><input type="radio" name="result" value="error"> Force error</label>
+    <label><input type="checkbox" id="disable"> Disable buttons</label>
+  </fieldset>
+
+  <h2>Duration and easing choices</h2>
+  <p>Hover and press take 140 ms, because feedback to a pointer should feel immediate. Label swaps take 220 ms, long enough to see which way the text moved. Both use an ease-out curve: most of the movement happens at the start, so the button reacts at once and then settles.</p>
+  <p>The tick draws in 280 ms after a short 80 ms delay, so the green arrives first. The error shakes once for 320 ms. Success returns to idle after 1.8 seconds, while an error stays until you retry.</p>
+  <p>With reduced motion on, the slide, lift and shake are removed. Colour, icon and wording still change.</p>
+</main>
+
+<script>
+const statusEl = document.getElementById('status');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// Fake request: random delay, 20% failure unless an outcome is forced.
+async function fakeRequest() {
+  const forced = document.querySelector('[name=result]:checked').value;
+  await wait(700 + Math.random() * 1300);
+  const fail = forced === 'random' ? Math.random() < 0.2 : forced === 'error';
+  if (fail) throw new Error('Request failed');
+}
+
+function setupButton(btn) {
+  const { idle, loading, success, error } = btn.dataset;
+  const icons = {
+    loading: '<span class="spin"></span>',
+    success: '<svg class="tick" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>'
+  };
+  // Layers are visual only; the accessible name is set with aria-label.
+  btn.innerHTML = Object.entries({ idle, loading, success, error })
+    .map(([k, text]) => `<span class="layer ${k}" aria-hidden="true">${icons[k] || ''}${text}</span>`).join('');
+
+  let resetTimer;
+  function setState(state) {
+    clearTimeout(resetTimer);
+    btn.dataset.state = state;
+    btn.setAttribute('aria-label', btn.dataset[state]);
+    // aria-disabled, not disabled: keyboard focus stays on the button.
+    btn.setAttribute('aria-disabled', String(state === 'loading'));
+  }
+  setState('idle');
+
+  btn.addEventListener('click', async () => {
+    if (btn.dataset.state === 'loading') return; // extra clicks never send twice
+    btn.classList.remove('shake');
+    setState('loading');
+    statusEl.textContent = loading + '…';
+    try {
+      await fakeRequest();
+      setState('success');
+      statusEl.textContent = success + '.';
+      resetTimer = setTimeout(() => setState('idle'), 1800);
+    } catch {
+      setState('error');
+      btn.classList.add('shake');
+      statusEl.textContent = idle + ' failed. Press the button to retry.';
+    }
+  });
+}
+
+const buttons = document.querySelectorAll('.sb');
+buttons.forEach(setupButton);
+document.getElementById('disable').addEventListener('change', e =>
+  buttons.forEach(b => { b.disabled = e.target.checked; }));
+</script>
+</body>
+</html>
