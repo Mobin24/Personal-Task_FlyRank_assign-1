@@ -22,6 +22,6 @@ These are broad prompts. Claude read the assignment briefs and this repository's
 | `toISOString()` would show yesterday's date until 6 am in Dhaka | Considered while planning the date code | `dateKey()` uses the local date |
 | A task name could be read as HTML | Tested with an `<img onerror>` task name | Names are written with `textContent` |
 
-## My own review and changes
+## Review status
 
-TODO (Mobin): list at least two things you changed or corrected yourself after reading the code, with the commit links.
+The corrections in the table above were found and fixed by Claude while testing its own code. I have not made manual code changes yet. When I do, I will list them here with the commit links.
